@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyGame Pro</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+h1 {
+    margin-top: 0;
+    color: #5a67d8;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+button {
+    background: #5a67d8;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    margin-top: 15px;
+    font-size: 16px;
+    width: 100%;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #434190;
+}
+
+.card {
+    background: #f7fafc;
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 15px;
+    font-size: 18px;
+    transition: transform 0.4s, opacity 0.4s;
+}
+
+.fade-out {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.fade-in {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.level {
+    font-size: 14px;
+    color: gray;
+    margin-bottom: 5px;
+}
+
+#feedback {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+#result {
+    font-size: 18px;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 StudyGame Pro</h1>
+
+<div id="start">
+<p>Введи материал:</p>
+<small>Термин = Определение</small>
+<textarea id="textInput">
+Сила = произведение массы на ускорение
+Пушкин = автор Капитанской дочки
+Москва = столица России
+</textarea>
+<button onclick="startGame()">Начать игру</button>
+</div>
+
+<div id="game" style="display:none;">
+<div class="level" id="levelInfo"></div>
+<div class="card fade-in" id="question"></div>
+<input type="text" id="answer" placeholder="Введите ответ">
+<button onclick="checkAnswer()">Ответить</button>
+<div id="feedback"></div>
+</div>
+
+<div id="result"></div>
+<button id="restartBtn" onclick="restartGame()" style="display:none;">Играть снова</button>
+
+</div>
+
+<script>
+let pairs = [];
+let current = 0;
+let score = 0;
+let level = 1;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function startGame() {
+    let text = document.getElementById("textInput").value;
+    let lines = text.split("\n");
+    pairs = [];
+
+    lines.forEach(line => {
+        if(line.includes("=")) {
+            let parts = line.split("=");
+            pairs.push({
+                question: parts[0].trim(),
+                answer: parts[1].trim().toLowerCase()
+            });
+        }
+    });
+
+    if(pairs.length === 0) {
+        alert("Введите данные правильно!");
+        return;
+    }
+
+    shuffle(pairs);
+    current = 0;
+    score = 0;
+    level = 1;
+
+    document.getElementById("start").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    document.getElementById("result").innerText = "";
+    document.getElementById("restartBtn").style.display = "none";
+
+    showQuestion();
+}
+
+function showQuestion() {
+    if(current < pairs.length) {
+
+        let card = document.getElementById("question");
+        card.classList.remove("fade-in");
+        card.classList.add("fade-out");
+
+        setTimeout(() => {
+            card.innerText = "Что такое: " + pairs[current].question + "?";
+            card.classList.remove("fade-out");
+            card.classList.add("fade-in");
+        }, 300);
+
+        document.getElementById("levelInfo").innerText = "Уровень " + level;
+        document.getElementById("answer").value = "";
+        document.getElementById("feedback").innerText = "";
+    } else {
+        nextLevel();
+    }
+}
+
+function checkAnswer() {let userAnswer = document.getElementById("answer").value.toLowerCase().trim();
+
+    if(userAnswer === pairs[current].answer) {
+        score++;
+        document.getElementById("feedback").innerText = "✅ Правильно!";
+    } else {
+        document.getElementById("feedback").innerText =
+        "❌ Правильный ответ: " + pairs[current].answer;
+    }
+
+    current++;
+    setTimeout(showQuestion, 800);
+}
+
+function nextLevel() {
+    if(level < 3) {
+        level++;
+        current = 0;
+        shuffle(pairs);
+        document.getElementById("feedback").innerText = "⭐ Новый уровень!";
+        setTimeout(showQuestion, 1000);
+    } else {
+        endGame();
+    }
+}
+
+function endGame() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").innerText =
+    "🏆 Игра окончена! Результат: " + score + " правильных ответов.";
+    document.getElementById("restartBtn").style.display = "block";
+}
+
+function restartGame() {
+    document.getElementById("start").style.display = "block";
+    document.getElementById("result").innerText = "";
+    document.getElementById("restartBtn").style.display = "none";
+}
+</script>
+
+</body>
+</html>
